@@ -13,7 +13,8 @@ class Service extends Model
         'name',
         'target',
         'last_status',
-        'last_checked_at',        
+        'last_checked_at',
+        'last_response_time',        
     ];
     // Con esto le decimos a Laravel que trate este campo como un objeto de fecha (Carbon)
     protected $casts = [
