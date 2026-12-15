@@ -16,7 +16,7 @@
     };
 @endphp
 
-<div class="alert {{ $alertClass }} alert-dismissible fade show" role="alert">
+<div class="alert {{ $alertClass }} alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert">
     <i class="bi {{ $icon }} me-2"></i> {{ $message }}
     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
 </div>
