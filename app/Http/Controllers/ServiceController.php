@@ -53,11 +53,13 @@ class ServiceController extends Controller
     {
         $status = 'down';
         $responseTime = null;
+        $httpStatus = null;
 
         try {
             $startTime = microtime(true);
             $respuesta = Http::timeout(5)->get($service->target);
             $responseTime = round((microtime(true) - $startTime) * 1000); // Milisegundos
+            $httpStatus = $respuesta->status();
 
             if ($respuesta->successful()) {
                 $status = 'up';
@@ -72,10 +74,19 @@ class ServiceController extends Controller
             'last_response_time' => $responseTime, 
         ]);
 
-        $mensaje = $status === 'up' 
-            ? "✓ Operativo. Latencia: {$responseTime}ms" 
-            : "✕ Caído o sin respuesta (Timeout > 5s).";
+        if ($status === 'up') {
+            $mensaje = "✓ Operativo. Latencia: {$responseTime}ms";
+        } elseif ($httpStatus !== null) {
+            $mensaje = "✕ Respondió con HTTP {$httpStatus}. Latencia: {$responseTime}ms.";
+        } else {
+            $mensaje = '✕ Sin respuesta: no se pudo completar la conexión.';
+        }
 
-        return redirect()->route('services.index')->with('exito', $mensaje);
+        $tipoAlerta = $status === 'up' ? 'success' : 'danger';
+
+        return redirect()
+            ->route('services.index')
+            ->with('exito', $mensaje)
+            ->with('tipo_alerta', $tipoAlerta);
     }
 }

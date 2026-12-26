@@ -1,6 +1,6 @@
 <x-layouts.app titulo="AliveCheck - Panel de Monitorización">
 @if (session('exito'))
-    <x-alert type="success" :message="session('exito')" />
+    <x-alert :type="session('tipo_alerta', 'success')" :message="session('exito')"/>
 @endif
 <div class="row">
 @forelse ($services as $service)
@@ -20,7 +20,29 @@
                         <span class="badge bg-secondary">Desconocido</span>
                     @endif
                 </small></p>
+                <p class="card-text">
+                    <small class="text-muted">
+                        Latencia:
+                        @if ($service->last_response_time === null)
+                            @if ($service->last_status === 'down')
+                                <span class="badge bg-danger">Sin respuesta</span>
+                            @else
+                                <span class="badge bg-secondary">Sin medición</span>
+                            @endif
+                        @elseif ($service->last_response_time < 500)
+                            <span class="badge bg-success">{{ $service->last_response_time }} ms</span>
+                        @elseif ($service->last_response_time < 2000)
+                            <span class="badge bg-warning text-dark">{{ $service->last_response_time }} ms</span>
+                        @else
+                            <span class="badge bg-danger">{{ $service->last_response_time }} ms</span>
+                        @endif
+                    </small>
+                </p>
                 <div class="d-flex gap-2 mt-auto">
+                    <a href="{{ route('services.edit', $service) }}" class="btn btn-sm btn-warning">
+                        <i class="bi bi-pencil-fill"></i>
+                        <span class="visually-hidden">Editar {{ $service->name }}</span>
+                    </a>                    
                     <form action="{{ route('services.check', $service) }}" method="POST" class="d-inline">
                         @csrf
                         @method('PATCH')
