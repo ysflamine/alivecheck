@@ -1,130 +1,143 @@
 # AliveCheck
 
+[English](README.md) | [Español](README.es.md)
+
 [![Laravel](https://img.shields.io/badge/Laravel-13.x-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
-[![PHP](https://img.shields.io/badge/PHP-8.4.1+-777BB4?style=flat-square&logo=php&logoColor=white)](https://php.net)
-[![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Click_Here-28a745?style=flat-square&logo=firefox)](https://alivecheck.duckdns.org/)
+[![PHP](https://img.shields.io/badge/PHP-8.4.1%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://php.net)
+[![Tests](https://github.com/ysflamine/alivecheck/actions/workflows/tests.yml/badge.svg)](https://github.com/ysflamine/alivecheck/actions/workflows/tests.yml)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Open-28a745?style=flat-square&logo=firefox)](https://alivecheck.duckdns.org/)
 
-**AliveCheck** is a lightweight, self-hosted web application designed to monitor the status of web services, APIs, and servers in real-time, **including response latency tracking**.  
+AliveCheck is a lightweight, self-hosted application for monitoring HTTP and HTTPS services. It records the latest status and response time, supports manual checks, and can run scheduled checks every minute.
 
-*(AliveCheck es una aplicación web ligera y autohospedada diseñada para monitorizar el estado de servicios web, APIs y servidores en tiempo real, **incluyendo medición de latencia**).*
+> **Public demo:** The shared demo login is `admin` / `alivecheck`. This account is for demonstration only; its data is shared and may be reset. Do not reuse these credentials for your own installation.
+>
+> Checks are sent from the AliveCheck server, not from the visitor's browser. A local or private address can only be monitored when the server running AliveCheck can reach it. Do not use the public demo to check private network targets.
 
-> <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/user-round-key.svg" height="18" alt="user" /> **Usuario/User:** `admin` · <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/key-round.svg" height="18" alt="key" /> **Contraseña/Password:** `alivecheck`   
+## Features
 
----
+- Create, list, edit, and delete monitored services.
+- Manually check a service from the dashboard.
+- Schedule automatic checks every minute through Laravel's task scheduler.
+- Display the latest status, last check time, and response latency.
+- Color-code latency: green below 500 ms, yellow from 500 to 1,999 ms, and red at 2,000 ms or more. A failed connection is shown as no response.
+- Refresh the dashboard every 60 seconds.
+- Protect service management with an admin login, CSRF protection, server-side validation, and login rate limiting.
 
-## Features / Características
+AliveCheck currently stores only each service's latest result; it does not provide historical uptime charts or notifications.
 
-- **Full CRUD**: Create, read, update, and delete monitored services with strict validation.  
-  *(CRUD Completo: Crea, lee, actualiza y elimina servicios monitorizados con validación estricta).*
-- **Latency Tracking**: Measures HTTP response time in milliseconds (ms) and displays it with color-coded visual indicators (🟢 <500ms, 🟡 <2000ms, 🔴 Timeout).  
-  *(Medición de Latencia: Mide el tiempo de respuesta HTTP en milisegundos y lo muestra con indicadores visuales de color).*
-- **Automated Background Monitoring**: Built-in Artisan command (`services:check-all`) scheduled via modern Laravel Task Scheduling for hands-free, real-time background checks.  
-  *(Monitoreo Automatizado: Comando de Artisan integrado programado vía Laravel Task Scheduling para comprobaciones en segundo plano sin intervención manual).*
-- **Real-time Dashboard Feel**: Auto-refresh capability to display the latest service statuses without manual reloading.  
-  *(Sensación de Dashboard en Tiempo Real: Capacidad de auto-refresco para mostrar los últimos estados sin recargar manualmente).*
-- **Modern UI**: Responsive design built with Bootstrap 5 and Bootstrap Icons.  
-  *(Interfaz Moderna: Diseño responsive construido con Bootstrap 5 e iconos).*
-- **Security**: CSRF protection, strict Form Request validation, and Mass Assignment prevention.  
-  *(Seguridad: Protección CSRF, validación estricta de formularios y prevención de asignación masiva).*
+## Tech stack
 
----
+| Technology | Version / notes |
+|---|---|
+| PHP | 8.4.1 or later |
+| Laravel | 13.x |
+| Database | SQLite by default; MySQL/MariaDB can be configured |
+| Bootstrap | 5.3.3 |
+| Bootstrap Icons | 1.11.3 |
+| Web server | Nginx (deployment example) |
 
-## 🛠️ Tech Stack / Tecnologías
+## Requirements
 
-| Technology / Tecnología | Version / Versión | Purpose / Propósito |
-|-------------------------|-------------------|---------------------|
-| **Laravel**             | 13.x       | Backend PHP Framework |
-| **PHP**                 | 8.4+              | Programming Language |
-| **MariaDB**             | 10.x+             | Relational Database |
-| **Bootstrap**           | 5.3.x             | CSS Framework (UI) |
-| **Nginx**               | Latest            | Web Server (Production) |
-| **Cron**                | System            | Task Scheduling (Automation) |
+- PHP 8.4.1+
+- Composer
+- SQLite PDO extension for the default database and test configuration
+- Node.js is not required for the current interface
 
----
+## Local installation
 
-## 💻 Local Installation / Instalación Local
+1. Clone the repository and install PHP dependencies:
 
-Follow these steps to set up the project in your local development environment:  
-*(Sigue estos pasos para configurar el proyecto en tu entorno de desarrollo local):*
-
-1. **Clone the repository / Clonar el repositorio**:
    ```bash
    git clone https://github.com/ysflamine/alivecheck.git
    cd alivecheck
-   ```
-2. **Install dependencies / Instalar dependencias**:
-   ```bash
    composer install
    ```
-3. **Setup environment / Configurar el entorno**:
+
+2. Create the environment file and application key:
+
    ```bash
    cp .env.example .env
    php artisan key:generate
    ```
-   *(Edit the `.env` file and configure your MariaDB/MySQL database credentials).‬*
-4. **Configure Admin Login / Configurar Login de Administrador**:
-   Generate a secure password hash by running:
+
+3. Configure the admin account in `.env`:
+
+   ```env
+   ADMIN_USER=admin
+   ADMIN_PASS='$2y$12$replace-this-with-your-bcrypt-hash'
+   ```
+
+   `ADMIN_PASS` must be a bcrypt hash, not a plain-text password. Generate one with:
+
    ```bash
    php artisan tinker
    ```
-   **Inside tinker, type / Dentro de tinker,‍ escribe**:
+
+   Then, in Tinker:
+
    ```php
-   echo Hash::make('your_password');
+   Hash::make('your-strong-password');
    ```
-   **Copy the output (starts with `$2y$`) and paste it in `.env` / Copia la salida y pégala en `.env`**:
-   ```env
-   ADMIN_USER="admin"
-   ADMIN_PASS="$2y$10$..."
-   ```
-5. **Migrate and seed / Migrar y poblar la base de datos**:
+
+   Copy the resulting hash into `ADMIN_PASS`.
+
+4. Configure the database. The example environment uses SQLite by default. To use MySQL or MariaDB, set the corresponding `DB_*` values in `.env`.
+
+5. Run migrations and optionally seed sample services:
+
    ```bash
    php artisan migrate --seed
    ```
-6. **Start development server / Arrancar el servidor**:
+
+   The seeder creates ten sample services.
+
+6. Start the local server:
+
    ```bash
    php artisan serve
    ```
-7. **(Optional) Simulate Cron locally / (Opcional) Simular el Cron localmente**:
-   To test the automated background monitoring without configuring your OS cron:
-   ```bash
-   php artisan schedule:work
-   ```
 
----
+   Open `http://127.0.0.1:8000` and sign in with the admin credentials configured above.
 
-## 🚀 Server Deployment / Despliegue en Servidor
+## Scheduled monitoring
 
-Basic steps to deploy on a Debian/Ubuntu server with Nginx:  
-*(Pasos básicos para desplegar en un servidor Debian/Ubuntu con Nginx):*
+The scheduler checks all services every minute. For local development, run this in a separate terminal:
 
-1. Clone the repository into `/var/www/alivecheck`:
-   ```bash
-   git clone https://github.com/ysflamine/alivecheck.git /var/www/alivecheck
-   cd /var/www/alivecheck
-   ```
-2. Install production dependencies:
-   ```bash
-   composer install --no-dev --optimize-autoloader
-   ```
-3. Configure the `.env` file with production credentials and cache the configuration:
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   php artisan config:cache
-   ```
-4. **Run database migrations / Ejecutar migraciones**:
-   ```bash
-   php artisan migrate --force
-   ```
-5. Set correct permissions:
-   ```bash
-   sudo chown -R www-data:www-data /var/www/alivecheck
-   sudo chmod -R 775 /var/www/alivecheck/storage /var/www/alivecheck/bootstrap/cache
-   ```
-6. **Configure the system Cron (Crucial for automation) / Configurar el Cron del sistema (Crucial para la automatización)**:
-   Open the crontab editor (`crontab -e`) and add this single line at the end:
-   ```bash
-   * * * * * cd /var/www/alivecheck && php artisan schedule:run >> /dev/null 2>&1
-   ```
-7. Configure the Nginx server block to point to the `public/` directory and enable PHP 8.︉4 FPM.​
+```bash
+php artisan schedule:work
+```
+
+In production, configure the system cron to run Laravel's scheduler once per minute:
+
+```cron
+* * * * * cd /var/www/alivecheck && php artisan schedule:run >> /dev/null 2>&1
+```
+
+The dashboard refreshes every 60 seconds, but automatic checks only run while the scheduler is active.
+
+## Tests
+
+Run the test suite locally:
+
+```bash
+php artisan test --testdox
+```
+
+GitHub Actions runs the tests on pushes and pull requests to `main`.
+
+## Production deployment notes
+
+- Set `APP_ENV=production` and `APP_DEBUG=false`.
+- Configure a unique application key, admin credentials, and production database in `.env`. Never commit `.env`.
+- Install production dependencies and run migrations:
+
+  ```bash
+  composer install --no-dev --optimize-autoloader
+  php artisan migrate --force
+  php artisan config:cache
+  ```
+
+- Configure Nginx's document root to point to the application's `public/` directory and connect it to PHP-FPM.
+- Allow the web-server user to write to `storage/` and `bootstrap/cache/`; application source files should not need to be writable by the web server.
+- Configure the system cron for the Laravel scheduler as shown above.
+- Because checks originate from the server, deploy public instances with appropriate network isolation and avoid checking private network targets from a publicly accessible demo.
