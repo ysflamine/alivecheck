@@ -4,14 +4,37 @@ namespace Tests\Feature;
 
 use App\Models\Service;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class ServiceCheckTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_dashboard_shows_totals_for_up_down_and_unchecked_services(): void
+    {
+        Service::factory()->create(['last_status' => 'up']);
+        Service::factory()->create(['last_status' => 'down']);
+        Service::factory()->create(['last_status' => null]);
+
+        $response = $this
+            ->withSession(['is_admin' => true])
+            ->get(route('services.index'));
+
+        $response->assertOk();
+        $response->assertSeeTextInOrder([
+            'Servicios registrados',
+            '3',
+            'Operativos',
+            '1',
+            'Con incidencias',
+            '1',
+            'Sin comprobar',
+            '1',
+        ]);
+    }
 
     public function test_admin_can_check_service_and_save_success_status(): void
     {

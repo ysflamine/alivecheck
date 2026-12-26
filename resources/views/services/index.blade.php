@@ -1,7 +1,54 @@
 <x-layouts.app titulo="AliveCheck - Panel de Monitorización">
+@php
+    $totalServices = $services->count();
+    $onlineServices = $services->where('last_status', 'up')->count();
+    $downServices = $services->where('last_status', 'down')->count();
+    $unknownServices = $totalServices - $onlineServices - $downServices;
+@endphp
+
 @if (session('exito'))
     <x-alert :type="session('tipo_alerta', 'success')" :message="session('exito')"/>
 @endif
+
+<h1 class="h4 mb-3">Servicios monitorizados</h1>
+<section class="mb-4" aria-labelledby="summary-heading">
+    <h2 id="summary-heading" class="visually-hidden">Resumen de servicios</h2>
+    <div class="row row-cols-2 row-cols-lg-4 g-3">
+        <div class="col">
+            <div class="card border-secondary-subtle h-100">
+                <div class="card-body">
+                    <p class="text-body-secondary small mb-1">Servicios registrados</p>
+                    <p class="fs-3 fw-semibold mb-0">{{ $totalServices }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card border-secondary-subtle h-100">
+                <div class="card-body">
+                    <p class="text-body-secondary small mb-1">Operativos</p>
+                    <p class="fs-3 fw-semibold text-success mb-0">{{ $onlineServices }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card border-secondary-subtle h-100">
+                <div class="card-body">
+                    <p class="text-body-secondary small mb-1">Con incidencias</p>
+                    <p class="fs-3 fw-semibold text-danger mb-0">{{ $downServices }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card border-secondary-subtle h-100">
+                <div class="card-body">
+                    <p class="text-body-secondary small mb-1">Sin comprobar</p>
+                    <p class="fs-3 fw-semibold text-secondary mb-0">{{ $unknownServices }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
 <div class="row">
 @forelse ($services as $service)
     <!-- diseño de cada tarjeta -->
